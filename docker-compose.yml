@@ -1,0 +1,27 @@
+# NOVI DevOps 2025/11 - Les 3
+
+services:
+# TODO: Definieer de database service
+# Naam: database
+# Vereisten:
+# - Image: postgres:15
+# - Environment variabelen: POSTGRES_PASSWORD, POSTGRES_DB
+# - Volume voor data persistentie
+# - Healthcheck om te wachten tot database ready is
+
+
+# TODO: Definieer de app service
+# Naam: app
+# Vereisten:
+# - Build vanuit huidige directory
+# - Port mapping: 3000:3000
+# - Environment variabele: DATABASE_URL
+# - depends_on: database (met healthcheck)
+
+
+# TODO: Definieer volumes voor data persistentie
+# Naam: db-data
+
+
+# TODO: (Optioneel) Definieer custom network
+# Naam: app-network
