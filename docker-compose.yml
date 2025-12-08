@@ -1,27 +1,48 @@
-# NOVI DevOps 2025/11 - Les 3
-
 services:
-# TODO: Definieer de database service
-# Naam: database
-# Vereisten:
-# - Image: postgres:15
-# - Environment variabelen: POSTGRES_PASSWORD, POSTGRES_DB
-# - Volume voor data persistentie
-# - Healthcheck om te wachten tot database ready is
+  database:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: appdb
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
 
+  app:
+    build: .
+    # GEEN port mapping - alleen intern bereikbaar
+    environment:
+      DATABASE_URL: postgresql://postgres:secret@database:5432/appdb
+      NODE_ENV: production
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - backend
+      - frontend
 
-# TODO: Definieer de app service
-# Naam: app
-# Vereisten:
-# - Build vanuit huidige directory
-# - Port mapping: 3000:3000
-# - Environment variabele: DATABASE_URL
-# - depends_on: database (met healthcheck)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "3000:80"  # Alleen nginx heeft externe port
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app
+    networks:
+      - frontend
 
+volumes:
+  db-data:
 
-# TODO: Definieer volumes voor data persistentie
-# Naam: db-data
-
-
-# TODO: (Optioneel) Definieer custom network
-# Naam: app-network
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge

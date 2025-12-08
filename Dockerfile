@@ -1,9 +1,19 @@
-# NOVI DevOps 2025/11 - Les 3
+FROM node:18-alpine AS dependencies
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --only=production
 
-# Kies een base image
-# Stel de working directory in
-# Kopieer package.json en package-lock.json
-# Installeer dependencies
-# Kopieer de rest van de applicatie code
-# Geef aan welke poort de applicatie gebruikt
-# Definieer het commando om de applicatie te starten
+# Stage 2: Runtime
+FROM node:18-alpine
+WORKDIR /app
+
+# Kopieer node_modules van dependencies stage
+COPY --from=dependencies /app/node_modules ./node_modules
+
+# Kopieer package files en applicatie code
+COPY package*.json ./
+COPY server.js ./
+
+EXPOSE 3000
+
+CMD ["node", "server.js"]
